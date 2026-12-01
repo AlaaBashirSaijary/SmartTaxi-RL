@@ -20,6 +20,7 @@ pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.theme = { headFontFace: "Arial", bodyFontFace: "Arial" };
 pres.title = "SmartTaxi RL";
 const W = 13.33;
+const APP_URL = "https://smarttaxi-rl-avulkggyepknmbbvnlk3rx.streamlit.app"; // live Streamlit app (verify the exact address in your Streamlit dashboard)
 
 pres.defineSlideMaster({ title: "CONTENT", background: { color: "FFFFFF" }, objects: [],
   slideNumber: { x: 0.5, y: 7.05, w: 0.6, h: 0.3, fontSize: 11, color: "8A8F98" } });
@@ -50,11 +51,21 @@ const img = (s, f, x, y, w, h) => s.addImage({ path: path.join(RES, f), x, y, w,
 const content = (t) => { const s = pres.addSlide({ masterName: "CONTENT" }); title(s, t); return s; };
 
 // 1 ── Title
-let s = pres.addSlide({ masterName: "DARK" });
-s.addText("SmartTaxi RL", ltr({ x: 0.8, y: 1.7, w: 11.7, h: 1.2, fontSize: 60, bold: true, color: "F2B705", align: "right" }));
-s.addText("كيف تتعلّم سيارة أجرة القيادة وحدها؟", rtl({ x: 0.8, y: 3.1, w: 11.7, h: 0.9, fontSize: 36, color: "FFFFFF", bold: true }));
-s.addText("شرح بسيط لخوارزمية Q-Learning، خطوة بخطوة", rtl({ x: 0.8, y: 4.2, w: 11.7, h: 0.6, fontSize: 22, color: "C9D3DD" }));
-s.addNotes("سنشرح الفكرة كلها بقصة واحدة: سيارة أجرة تتعلم من التجربة. كل شريحة تنتهي بسؤال تجيب عنه الشريحة التالية.");
+s = pres.addSlide({ masterName: "DARK" });
+s.addImage({ path: path.join(__dirname, "cover.png"), x: 0.6, y: 0.55, w: 5.9, h: 6.35, altText: "خريطة المدينة ومسار السيارة بعد التعلّم" });
+card(s, 9.35, 0.7, 3.4, 0.5, "F2B705", "TopicChip");
+s.addText("التعلّم المعزّز  ·  Q-Learning", rtl({ x: 9.35, y: 0.7, w: 3.4, h: 0.5, fontSize: 16, bold: true, align: "center", valign: "middle", color: "0F2A3A" }));
+s.addText("SmartTaxi RL", ltr({ x: 6.9, y: 1.4, w: 5.85, h: 1.2, fontSize: 54, bold: true, color: "F2B705", align: "right" }));
+s.addText("كيف تتعلّم سيارة أجرة القيادة وحدها؟", rtl({ x: 6.9, y: 2.7, w: 5.85, h: 1.2, fontSize: 30, color: "FFFFFF", bold: true }));
+card(s, 6.9, 4.05, 5.85, 1.5, "16384D", "AuthorCard");
+s.addText([
+  { text: "إعداد الطالبة:  ", options: { color: "C9D3DD" } }, { text: "ألاء", options: { bold: true, color: "FFFFFF", breakLine: true } },
+  { text: "بإشراف الدكتورة:  ", options: { color: "C9D3DD" } }, { text: "ديمة بياعة", options: { bold: true, color: "FFFFFF" } },
+], rtl({ x: 7.1, y: 4.05, w: 5.45, h: 1.5, fontSize: 24, valign: "middle", paraSpaceAfter: 6 }));
+card(s, 6.9, 5.8, 5.85, 1.1, "FFFFFF", "LinkCard");
+s.addText("افتح المشروع على الإنترنت", rtl({ x: 7.1, y: 5.85, w: 5.45, h: 0.5, fontSize: 20, bold: true, valign: "middle", hyperlink: { url: APP_URL, tooltip: "فتح تطبيق SmartTaxi RL" } }));
+s.addText(APP_URL.replace("https://", ""), ltr({ x: 7.1, y: 6.35, w: 5.45, h: 0.45, fontSize: 14, align: "right", hyperlink: { url: APP_URL, tooltip: "فتح تطبيق SmartTaxi RL" } }));
+s.addNotes("افتتاح: اسمي ألاء، والمشروع بإشراف الدكتورة ديمة بياعة. الصورة هي خريطة المدينة الحقيقية في المشروع ومسار سيارة بعد التعلّم. الرابط يفتح تطبيق الويب للتجربة المباشرة.");
 
 // 2 ── Story
 s = content("القصة: سيارة أجرة لا تعرف الطريق");
@@ -226,7 +237,9 @@ s = content("التدريب: نكرّر الخطوات 30000 مرة");
 const loop = ["نبدأ مهمة جديدة: راكب ووجهة عشوائيان", "السيارة تختار فعلًا: تجريب أو أعلى درجة", "تنفّذه وتأخذ المكافأة", "نحدّث درجة هذا الفعل في الجدول", "نكرّر حتى التوصيل، ثم نبدأ مهمة جديدة"];
 loop.forEach((t, i) => { const y = 1.55 + i * 0.95; badge(s, i + 1, 12.15, y + 0.1); card(s, 6.5, y, 5.5, 0.8, "F1F3F6", "LoopCard"); s.addText(t, rtl({ x: 6.65, y, w: 5.2, h: 0.8, fontSize: 17, valign: "middle", bold: true })); });
 img(s, "training_success.png", 0.6, 1.6, 5.6, 3.2);
-s.addText("نسبة النجاح (الأزرق) ترتفع كلما قلّ التجريب (البرتقالي)", rtl({ x: 0.6, y: 4.95, w: 5.6, h: 0.9, fontSize: 17 }));
+s.addText("نسبة النجاح (الأزرق) ترتفع كلما قلّ التجريب (البرتقالي)", rtl({ x: 0.6, y: 4.9, w: 5.6, h: 0.6, fontSize: 16 }));
+card(s, 0.6, 5.55, 5.6, 0.75, "E4EEF2", "TryLinkCard");
+s.addText("جرّب التدريب بنفسك على الإنترنت", rtl({ x: 0.8, y: 5.55, w: 5.2, h: 0.75, fontSize: 18, bold: true, valign: "middle", hyperlink: { url: APP_URL, tooltip: "فتح التطبيق" } }));
 next(s, "هل نجحت السيارة فعلًا في التعلّم؟");
 s.addNotes("30000 حلقة تستغرق نحو نصف دقيقة على الجهاز الذي جرّبناه. بعد حوالي 3000 حلقة يصل التجريب إلى الحد الأدنى ويبدأ النجاح بالاستقرار.");
 
@@ -253,7 +266,10 @@ s.addNotes("السيارة العشوائية تنجح في أقل من واحد
 s = pres.addSlide({ masterName: "DARK" }); title(s, "الخلاصة", true);
 const sum = ["الحالة هي ما تراه السيارة (3200 حالة)", "الأفعال والمكافآت: ماذا تفعل وكيف تُقيَّم", "جدول Q يحفظ درجة كل فعل في كل حالة", "التعلّم: تحريك الدرجة نحو الهدف بعد كل حركة", "بعض التجريب أولًا ثم الاستفادة (ε)"];
 sum.forEach((t, i) => { const y = 1.55 + i * 0.85; badge(s, i + 1, 12.1, y + 0.05, 0.6); s.addText(t, rtl({ x: 0.8, y, w: 11.0, h: 0.7, fontSize: 24, color: "FFFFFF", valign: "middle" })); });
-s.addText("محاكاة بسيطة: خريطة ثابتة وعوائق ثابتة، وليست قيادة حقيقية", rtl({ x: 0.8, y: 6.0, w: 11.7, h: 0.5, fontSize: 18, color: "C9D3DD" }));
+s.addText("محاكاة بسيطة: خريطة ثابتة وعوائق ثابتة، وليست قيادة حقيقية", rtl({ x: 0.8, y: 5.85, w: 11.7, h: 0.45, fontSize: 18, color: "C9D3DD" }));
+card(s, 0.8, 6.4, 11.7, 0.7, "FFFFFF", "FinalLinkCard");
+s.addText("جرّب المشروع بنفسك على الإنترنت", rtl({ x: 7.0, y: 6.4, w: 5.3, h: 0.7, fontSize: 18, bold: true, valign: "middle", hyperlink: { url: APP_URL, tooltip: "فتح التطبيق" } }));
+s.addText(APP_URL.replace("https://", ""), ltr({ x: 1.0, y: 6.4, w: 5.8, h: 0.7, fontSize: 13, align: "left", hyperlink: { url: APP_URL, tooltip: "فتح التطبيق" } }));
 s.addNotes("نعيد القصة بجمل قصيرة. ثم نذكر الحدود: النتائج في بيئة محاكاة مبسّطة.");
 
 (async () => {
