@@ -84,7 +84,7 @@ def draw_map(path=None, k=0, pickup=None, dest=None, onboard_at=None):
     ax.set_xticks(range(city.WIDTH + 1)); ax.set_yticks(range(city.HEIGHT + 1))
     ax.grid(color="#D5D9E0"); ax.tick_params(labelsize=7, length=0)
     ax.set_facecolor("#E9ECF1")
-    ax.set_xlabel(ar("x  (يمين ←)"), fontsize=8); ax.set_ylabel(ar("y  (للأسفل ↓)"), fontsize=8)
+    ax.set_xlabel(ar("العمود"), fontsize=8); ax.set_ylabel(ar("الصف"), fontsize=8)
     fig.tight_layout()
     return fig
 
@@ -139,12 +139,12 @@ with t_learn:
         f2, ax2 = plt.subplots(figsize=(6, 3.4))
         ax2.plot(smooth(df.success) * 100, color=BLUE)
         ax3 = ax2.twinx(); ax3.plot(df.epsilon, color=ORANGE); ax3.set_ylabel("ε", color=ORANGE)
-        ax2.set_title(ar("نسبة النجاح % (أزرق) و ε (برتقالي)"), fontsize=11)
+        ax2.set_title(ar("نسبة النجاح (أزرق) وقيمة الاستكشاف (برتقالي)"), fontsize=11)
         ax2.set_xlabel(ar("رقم حلقة التدريب")); ax2.spines[["top"]].set_visible(False); ax2.grid(alpha=.25)
         a, b = st.columns(2); a.pyplot(f1); b.pyplot(f2)
         f3, ax4 = plt.subplots(figsize=(12, 3))
         ax4.plot(df.episode, df.q_tracked, color=BLUE)
-        ax4.set_title(ar("تغيّر قيمة Q واحدة: السيارة عند الراكب P0 والوجهة D0، الفعل = التقاط"), fontsize=11)
+        ax4.set_title(ar("تغيّر قيمة فعل الالتقاط عند الراكب أثناء التدريب"), fontsize=11)
         ax4.set_xlabel(ar("رقم حلقة التدريب")); ax4.spines[["top", "right"]].set_visible(False); ax4.grid(alpha=.25)
         st.pyplot(f3)
         st.caption("تبدأ القيمة من 0 ثم ترتفع حتى تستقر قرب 87.1 (العائد المخصوم الحقيقي لهذه الحالة) بعد أن يكتشف الوكيل مكافأة التوصيل +100.")

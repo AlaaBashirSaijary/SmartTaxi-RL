@@ -175,25 +175,53 @@ s.addText("بالكلمات: لا نقفز إلى الهدف، بل نتحرّك
 next(s, "لنجرّب هذه الخطوات بأرقام حقيقية");
 s.addNotes("target تعني ما يجب أن تكون عليه الدرجة حسب ما رأينا للتو. نقترب منه بنسبة صغيرة α حتى لا نتأثر بتجربة واحدة محظوظة أو سيئة.");
 
-// 9 ── Numeric example
-s = content("مثال بالأرقام: السيارة تختار «التقاط»");
-s.addText("السيارة عند الراكب. المكافأة 15 ناقص 1 تساوي 14. ونفترض أن أفضل درجة في المكان التالي هي 20", rtl({ x: 0.6, y: 1.45, w: W - 1.2, h: 0.8, fontSize: 18 }));
-s.addText("target = 14 + 0.95 × 20 = 33", ltr({ x: 0.6, y: 2.25, w: 6.4, h: 0.55, fontSize: 24, bold: true, color: "E8743B", align: "center" }));
-let qv = 0; const series = [0]; const rows9 = [];
-for (let n = 1; n <= 10; n++) { const nq = qv + 0.1 * (33 - qv); if (n <= 3) rows9.push([cell(String(n)), cell(qv.toFixed(2)), cell(nq.toFixed(2), { bold: true, color: "1F6F8B" })]); qv = nq; series.push(+qv.toFixed(2)); }
-s.addTable([[hdr("المرة"), hdr("الدرجة قبل"), hdr("الدرجة بعد")]].concat(rows9).map(r => r.slice().reverse()),
-  { x: 0.6, y: 3.0, w: 6.4, colW: [2.4, 2.4, 1.6], rowH: 0.55, border: { type: "solid", color: "C9D3DD", pt: 1 }, objectName: "UpdateTable" });
-s.addText("3.30 = 0 + 0.1 × (33 − 0)", ltr({ x: 0.6, y: 5.3, w: 6.4, h: 0.45, fontSize: 18, bold: true, color: "1F6F8B", align: "center" }));
-s.addText("في كل مرة تقترب الدرجة من 33", rtl({ x: 0.6, y: 5.85, w: 6.4, h: 0.45, fontSize: 19, bold: true }));
-s.addChart(pres.charts.LINE, [{ name: "Q", labels: series.map((_, i) => String(i)), values: series }], {
-  x: 7.3, y: 2.3, w: 5.45, h: 3.95, showTitle: true, title: "Q after n times", titleFontSize: 14, titleColor: "1B2430", chartColors: ["1F6F8B"],
-  lineSize: 3, lineDataSymbolSize: 7, catAxisLabelColor: "6B7280", valAxisLabelColor: "6B7280", catAxisLabelFontSize: 12, valAxisLabelFontSize: 12,
-  valGridLine: { color: "E3E7EC", size: 0.75 }, catGridLine: { style: "none" }, showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 35 });
-next(s, "وماذا عن الخطوات التي تسبق الالتقاط؟");
-s.addNotes("هذه الأرقام من الكود (experiments/explain_q.py). مع كل مرة نقطع 10 في المئة من الفرق المتبقي، فلا نصل إلى 33 بقفزة واحدة.");
+// 9 ── Numeric example (explicit substitution)
+s = content("مثال بالأرقام: كيف نعوّض في المعادلة؟");
+const chips = [
+  ["r = 14", "المكافأة: 15 للالتقاط ناقص 1 للخطوة"],
+  ["max Q(next) = 20", "أفضل درجة في المكان التالي (رقم افتراضي للتوضيح، وفي التدريب تُقرأ من الجدول)"],
+  ["γ = 0.95", "أهمية المستقبل"],
+  ["α = 0.1", "حجم الخطوة"],
+];
+chips.forEach((c, i) => {
+  const x = i % 2 === 0 ? 4.4 : 0.6, y = i < 2 ? 1.45 : 2.45;
+  card(s, x, y, 3.6, 0.9, "F1F3F6", "ChipCard");
+  s.addText(c[0], ltr({ x: x + 0.1, y: y + 0.03, w: 3.4, h: 0.35, fontSize: 18, bold: true, color: "1F6F8B", align: "right" }));
+  s.addText(c[1], rtl({ x: x + 0.1, y: y + 0.38, w: 3.4, h: 0.5, fontSize: 12, color: "1B2430" }));
+});
+s.addText("الخطوة 1: نحسب الهدف", rtl({ x: 0.6, y: 3.45, w: 7.4, h: 0.4, fontSize: 17, bold: true }));
+s.addText("target = r + γ × max Q(next) = 14 + 0.95 × 20 = 33", ltr({ x: 0.6, y: 3.85, w: 7.4, h: 0.5, fontSize: 20, bold: true, color: "E8743B", align: "center" }));
+s.addText("الخطوة 2: نعوّض بالقيمة القديمة في كل مرة، ونضرب الفرق في 0.1", rtl({ x: 0.6, y: 4.45, w: 7.4, h: 0.4, fontSize: 16, bold: true }));
+const subs = ["Q = 0 + 0.1 × (33 − 0) = 3.30", "Q = 3.30 + 0.1 × (33 − 3.30) = 6.27", "Q = 6.27 + 0.1 × (33 − 6.27) = 8.94"];
+subs.forEach((l, i) => {
+  const y = 4.9 + i * 0.5;
+  card(s, 0.6, y, 7.4, 0.44, "E4EEF2", "SubCard");
+  s.addText(l, ltr({ x: 0.7, y, w: 7.2, h: 0.44, fontSize: 17, bold: true, color: "0F2A3A", align: "center" }));
+});
+s.addImage({ path: path.join(__dirname, "chart_q_example.png"), x: 8.3, y: 1.5, w: 4.45, h: 3.2, altText: "Q تقترب من الهدف 33 مع كل تحديث" });
+s.addText("المرة 1، المرة 2، المرة 3: كل سطر يستخدم نتيجة السطر الذي قبله كقيمة قديمة", rtl({ x: 8.3, y: 4.85, w: 4.45, h: 1.3, fontSize: 15 }));
+next(s, "من أين تأتي أرقام المسار الكامل في الجدول التالي؟");
+s.addNotes("نقرأ السطور من اليمين: الهدف يُحسب مرة واحدة هنا لأن الحالة التالية ثابتة في هذا المثال. في المرة الأولى القيمة القديمة 0 فنضيف 0.1 من الفرق 33، أي 3.30. في الثانية القيمة القديمة صارت 3.30 فالفرق 29.70 ونضيف 2.97. في الثالثة الفرق 26.73 ونضيف 2.673 فنصل 8.943 ونقرّب إلى 8.94. الرقمان 14 و20: الأول مكافأة الالتقاط الصافية (15 ناقص 1)، والثاني افتراضي للتوضيح، وفي التدريب الحقيقي نقرأ أفضل قيمة تالية من الجدول نفسه.");
 
-// 10 ── Backward propagation
-s = content("كيف تصل المكافأة إلى الخطوات السابقة؟");
+// 10 ── Where the path numbers come from
+s = content("من أين جاءت أرقام جدول المسار؟ الحساب بالتعويض");
+const calc = [
+  { x: 6.8, y: 1.45, title: "المرة 1، الخطوة 7 (إنزال)", note: "المكافأة 99، والحالة نهائية فلا حد مستقبلي", lines: ["Q = 0 + 0.1 × (99 − 0) = 9.9"], col: "2EA05A" },
+  { x: 0.6, y: 1.45, title: "المرة 1، الخطوة 2 (التقاط)", note: "المكافأة 14، وأفضل قيمة تالية ما زالت 0", lines: ["Q = 0 + 0.1 × (14 + 0.95 × 0 − 0) = 1.4"], col: "1F6F8B" },
+  { x: 6.8, y: 3.85, title: "المرة 1، الخطوة 6 (يمين)", note: "المكافأة −1، وأفضل قيمة تالية ما زالت 0", lines: ["Q = 0 + 0.1 × (−1 + 0.95 × 0 − 0) = −0.1"], col: "8A8F98" },
+  { x: 0.6, y: 3.85, title: "المرة 2، الخطوة 6 (يمين)", note: "أفضل قيمة تالية صارت 9.9 بعد المرة الأولى", lines: ["target = −1 + 0.95 × 9.9 = 8.405", "Q = −0.1 + 0.1 × (8.405 − (−0.1)) = 0.75"], col: "E8743B" },
+];
+calc.forEach(c => {
+  card(s, c.x, c.y, 5.95, 2.25, "F1F3F6", "CalcCard");
+  s.addText(c.title, rtl({ x: c.x + 0.15, y: c.y + 0.1, w: 5.65, h: 0.45, fontSize: 18, bold: true, color: c.col }));
+  s.addText(c.note, rtl({ x: c.x + 0.15, y: c.y + 0.58, w: 5.65, h: 0.45, fontSize: 14 }));
+  c.lines.forEach((l, i) => s.addText(l, ltr({ x: c.x + 0.15, y: c.y + 1.1 + i * 0.5, w: 5.65, h: 0.5, fontSize: 16, bold: true, color: "0F2A3A", align: "right" })));
+});
+next(s, "كيف يبدو الجدول كله بعد تكرار المسار عدة مرات؟");
+s.addNotes("هذه أربع عمليات حسابية فقط من الجدول التالي. الإنزال: مكافأته 99 وهو نهاية الحلقة، فالهدف 99 والقيمة القديمة 0 فتصبح 9.9. الالتقاط: مكافأته 14 وأفضل قيمة تالية صفر في أول مرة فتصبح 1.4. خطوة عادية: مكافأتها ناقص واحد فتصبح ناقص 0.1. وفي المرة الثانية، الخطوة 6 ترى أن الحالة التالية صارت قيمتها 9.9، فالهدف = −1 + 0.95 × 9.9 = 8.405 والقيمة تصبح 0.75. هكذا وصلت المكافأة من الإنزال إلى الخطوة التي قبله.");
+
+// 11 ── Backward propagation
+s = content("الجدول كله بعد تكرار المسار");
 const snapKeys = ["1", "3", "10", "50"];
 const lastRow = TRACE.steps.length - 1;
 const bpRows = TRACE.steps.map((t, i) => [cell(`${t.step}: ${AR_ACT[t.action]}`, { bold: true })]
@@ -203,22 +231,18 @@ s.addTable([[hdr("الخطوة"), hdr("بعد 1"), hdr("بعد 3"), hdr("بعد 
   { x: 4.9, y: 1.55, w: 7.85, colW: [1.4, 1.3, 1.2, 1.2, 1.2, 1.55], rowH: 0.52, border: { type: "solid", color: "C9D3DD", pt: 1 }, objectName: "PropagationTable" });
 card(s, 0.6, 1.55, 4.0, 4.2, "F1F3F6", "WhyCard");
 s.addText([
-  { text: "نعيد المسار نفسه من جدول أصفار", options: { breakLine: true, bold: true, color: "1F6F8B", paraSpaceAfter: 12 } },
+  { text: "نمرّر المسار نفسه من جدول أصفار", options: { breakLine: true, bold: true, color: "1F6F8B", paraSpaceAfter: 12 } },
   { text: "المرة 1: الإنزال فقط يعرف أن هناك مكافأة", options: { breakLine: true, paraSpaceAfter: 12 } },
   { text: "كل مرة تتقدّم المعلومة خطوة إلى الخلف", options: { breakLine: true, paraSpaceAfter: 12 } },
   { text: "بعد آلاف الحلقات تعرف كل خطوة قيمتها", options: {} },
 ], rtl({ x: 0.75, y: 1.75, w: 3.7, h: 3.9, fontSize: 20 }));
-s.addText("المربع الأصفر: أول رقم تغيّر بسبب المكافأة الكبيرة", rtl({ x: 4.9, y: 5.75, w: 7.85, h: 0.4, fontSize: 15, color: "6B7280" }));
+s.addText("كل عمود = عدد مرات تمرير المسار كله. المربع الأصفر هو 9.9 من الحساب في الشريحة السابقة", rtl({ x: 4.9, y: 5.75, w: 7.85, h: 0.6, fontSize: 14, color: "6B7280" }));
 next(s, "هل تكرّر السيارة نفس الأفعال دائمًا؟");
 s.addNotes("هذه الشريحة هي قلب الخوارزمية: لا يوجد من يخبر السيارة بقيمة الخطوة الأولى، لكن المكافأة النهائية تنتشر للخلف بفضل جزء المستقبل في المعادلة.");
 
 // 11 ── Exploration
 s = content("هل تجرّب أم تستفيد مما تعلّمت؟ (ε)");
-const epsX = [], epsY = []; for (let n = 0; n <= 4000; n += 200) { epsX.push(String(n)); epsY.push(+Math.max(0.05, Math.pow(0.999, n)).toFixed(3)); }
-s.addChart(pres.charts.LINE, [{ name: "epsilon", labels: epsX, values: epsY }], {
-  x: 0.6, y: 1.45, w: 6.3, h: 3.4, showTitle: true, title: "epsilon over training episodes", titleFontSize: 14, titleColor: "1B2430", chartColors: ["E8743B"],
-  lineSize: 3, lineDataSymbolSize: 4, catAxisLabelColor: "6B7280", valAxisLabelColor: "6B7280", catAxisLabelFontSize: 11, valAxisLabelFontSize: 12,
-  valGridLine: { color: "E3E7EC", size: 0.75 }, catGridLine: { style: "none" }, showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 1 });
+s.addImage({ path: path.join(__dirname, "chart_epsilon.png"), x: 0.6, y: 1.45, w: 6.3, h: 3.4, altText: "تناقص قيمة epsilon مع حلقات التدريب" });
 card(s, 7.2, 1.55, 5.55, 1.5, "F1F3F6", "TryCard");
 s.addText("تجرّب: تختار فعلًا عشوائيًا لتكتشف طرقًا جديدة", rtl({ x: 7.4, y: 1.55, w: 5.15, h: 1.5, fontSize: 19, bold: true, valign: "middle", color: "E8743B" }));
 card(s, 7.2, 3.25, 5.55, 1.5, "F1F3F6", "UseCard");
