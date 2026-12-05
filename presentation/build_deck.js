@@ -114,8 +114,41 @@ s.addText([
   { text: "الخلاصة: مراقَبة كليًا، حتمية، منفصلة، تتابعية", options: { bold: true, fontSize: 20, color: "F2B705", breakLine: true } },
   { text: "وأيضًا ثابتة وبوكيل واحد، وهي من أبسط أنواع البيئات، ولذلك يكفي التعلّم الجدولي البسيط", options: { fontSize: 15, color: "FFFFFF" } },
 ], rtl({ x: 0.85, y: 5.35, w: 11.6, h: 0.95, valign: "middle" }));
-next(s, "ماذا ترى السيارة قبل أن تقرّر؟");
+next(s, "كيف نصف المسألة رسميًا؟");
 s.addNotes("نصنّف بيئتنا بالخصائص المعروفة. مراقَبة كليًا: الحالة (x, y, p, d, b) تعطي السيارة كل ما تحتاجه. حتمية: نفس الفعل في نفس الحالة يعطي دائمًا نفس الحالة التالية والمكافأة، والعشوائية الوحيدة في اختيار مكان السيارة والراكب والوجهة عند بداية كل حلقة. منفصلة: 3200 حالة و6 أفعال. تتابعية: القرار يؤثر على الخطوات التالية. وأيضًا ثابتة (العوائق لا تتحرك) وبوكيل واحد. تنبيه: مراقَبة كليًا لا تعني أن الوكيل يعرف قواعد اللعبة، فهو يرى الحالة لكنه لا يعرف نتائج أفعاله مسبقًا ويتعلمها بالتجربة. وكلمة episodic في تصنيف البيئات تعني أن القرارات مستقلة عن بعضها، وهي غير كلمة الحلقة episode في التعلم المعزّز.");
+
+// 4b ── MDP model
+s = content("نموذج المسألة: عملية قرار ماركوف (MDP)");
+const mdpRows = [
+  ["S", "الحالات", "3200 حالة: (x, y, p, d, b)"],
+  ["A", "الأفعال", "6 أفعال: 4 حركات والتقاط وإنزال"],
+  ["T(s, a, s′)", "الانتقال", "حتمي: احتمال 1 للحالة التالية"],
+  ["R", "المكافأة", "من +100 (توصيل) إلى −20 (اصطدام)"],
+  ["γ", "الخصم", "0.95"],
+];
+const mth = (txt) => ({ text: txt, options: { bold: true, color: "FFFFFF", fill: { color: "0F2A3A" }, align: "center", fontSize: 15 } });
+const mdpCells = mdpRows.map(r => [
+  { text: r[0], options: { align: "center", valign: "middle", bold: true, fontSize: 17, color: "1F6F8B", fontFace: "Cambria" } },
+  { text: r[1], options: { align: "right", valign: "middle", bold: true, fontSize: 15, rtlMode: true } },
+  { text: r[2], options: { align: "right", valign: "middle", fontSize: 14, rtlMode: true } },
+]);
+s.addTable([[mth("الرمز"), mth("المعنى"), mth("في مشروعنا")]].concat(mdpCells).map(r => r.slice().reverse()),
+  { x: 5.4, y: 1.4, w: 7.35, colW: [4.0, 1.75, 1.6], rowH: [0.45, 0.55, 0.55, 0.55, 0.55, 0.55], border: { type: "solid", color: "C9D3DD", pt: 1 }, margin: [0.03, 0.1, 0.03, 0.1], objectName: "MdpTable" });
+card(s, 0.6, 1.4, 4.6, 3.2, "F1F3F6", "LearnerCard");
+s.addText("الوكيل المتعلّم: أربعة عناصر", rtl({ x: 0.75, y: 1.5, w: 4.3, h: 0.45, fontSize: 17, bold: true, color: "1F6F8B" }));
+s.addText([
+  { text: "العنصر المتعلّم: قاعدة التحديث", options: { breakLine: true, paraSpaceAfter: 8 } },
+  { text: "عنصر الأداء: اختيار أعلى درجة", options: { breakLine: true, paraSpaceAfter: 8 } },
+  { text: "الناقد: دالة المكافأة", options: { breakLine: true, paraSpaceAfter: 8 } },
+  { text: "مولّد المسائل: الاستكشاف العشوائي", options: {} },
+], rtl({ x: 0.75, y: 2.0, w: 4.3, h: 2.5, fontSize: 16 }));
+card(s, 0.6, 4.85, 12.15, 1.3, "0F2A3A", "MarkovCard");
+s.addText([
+  { text: "خاصية ماركوف", options: { bold: true, fontSize: 20, color: "F2B705", breakLine: true } },
+  { text: "الحالة التالية تعتمد على الحالة والفعل الحاليين فقط، ولا تحتاج السيارة إلى تاريخ الحركات السابقة", options: { fontSize: 17, color: "FFFFFF" } },
+], rtl({ x: 0.85, y: 4.85, w: 11.7, h: 1.3, valign: "middle" }));
+next(s, "ماذا ترى السيارة قبل أن تقرّر؟");
+s.addNotes("هذه هي الصياغة الرسمية للمسألة كما في المحاضرات: خماسية S وA وT وR وγ. الحالات 3200، والأفعال 6، والانتقال حتمي أي احتماله 1، والمكافآت كما رأينا، وγ تساوي 0.95. خاصية ماركوف: الحالة التي نستخدمها تحتوي كل ما يلزم للقرار، فلا حاجة للتاريخ. وعلى اليسار: السيارة وكيل متعلّم بالعناصر الأربعة: العنصر المتعلّم هو قاعدة تحديث Q، وعنصر الأداء هو اختيار أعلى درجة، والناقد هو المكافأة، ومولّد المسائل هو الاستكشاف عبر ε.");
 
 // 4 ── State
 s = content("ماذا ترى السيارة؟ هذه هي «الحالة»");
@@ -307,8 +340,35 @@ panels.forEach(p => {
   });
 });
 s.addText("اختبار على 500 مهمة بنفس الظروف لكلتا السيارتين", rtl({ x: 0.6, y: 5.98, w: W - 1.2, h: 0.35, fontSize: 14, color: "6B7280" }));
-next(s, "ماذا تعلّمنا؟");
+next(s, "كيف نتأكد أن الجدول قريب من الحل الأمثل؟");
 s.addNotes("السيارة العشوائية تنجح في أقل من واحد في المئة. بعد 10 آلاف حلقة فقط كانت النسبة 95.6 في المئة، وبعد 30 ألفًا 100 في المئة.");
+
+// 13b ── Q-Learning vs Value / Policy Iteration
+s = content("Q-Learning مقابل Value / Policy Iteration");
+const viRows = [
+  ["Value Iteration", "نعم: النموذج كاملًا (T وR)", "تكرّر تحديث بيلمان على قيم الحالات حتى التقارب", "استعملناها للتحقق فقط"],
+  ["Policy Iteration", "نعم: النموذج كاملًا (T وR)", "تقيّم سياسة ثم تحسّنها بالتناوب", "غير مستخدمة"],
+  ["Q-Learning", "لا: تتعلّم من العينات", "تحدّث Q بعد كل خطوة بالفرق الزمني", "هي طريقتنا"],
+];
+const vth = (txt) => ({ text: txt, options: { bold: true, color: "FFFFFF", fill: { color: "0F2A3A" }, align: "center", fontSize: 15 } });
+const viCells = viRows.map((r, i) => [
+  { text: r[0], options: { align: "right", valign: "middle", bold: true, fontSize: 15, rtlMode: true, ...(i === 2 ? { fill: { color: "E3F4EA" } } : {}) } },
+  { text: r[1], options: { align: "right", valign: "middle", fontSize: 14, rtlMode: true, ...(i === 2 ? { fill: { color: "E3F4EA" } } : {}) } },
+  { text: r[2], options: { align: "right", valign: "middle", fontSize: 14, rtlMode: true, ...(i === 2 ? { fill: { color: "E3F4EA" } } : {}) } },
+  { text: r[3], options: { align: "right", valign: "middle", fontSize: 14, bold: i === 2, rtlMode: true, ...(i === 2 ? { fill: { color: "E3F4EA" } } : {}) } },
+]);
+s.addTable([[vth("الطريقة"), vth("هل تحتاج نموذج البيئة؟"), vth("كيف تعمل"), vth("في مشروعنا")]].concat(viCells).map(r => r.slice().reverse()),
+  { x: 0.6, y: 1.4, w: 12.15, colW: [2.2, 4.2, 3.3, 2.45], rowH: [0.45, 0.7, 0.7, 0.7], border: { type: "solid", color: "C9D3DD", pt: 1 }, margin: [0.03, 0.1, 0.03, 0.1], objectName: "ViTable" });
+s.addText("اختبار: حسبنا الحل الأمثل بـ Value Iteration بالنموذج الحقيقي وقارنّاه بما تعلّمته السيارة", rtl({ x: 0.6, y: 4.1, w: 12.15, h: 0.45, fontSize: 17, bold: true }));
+const viStats = [["87.080", "قيمة الالتقاط في حالة البداية: Value Iteration والجدول المتعلَّم متطابقان"], ["20.54  |  20.76", "متوسط خطوات الحل الأمثل مقابل السيارة المتعلّمة"], ["98.6%", "من أفعال السيارة مثلى في الحالات التي زارتها"]];
+viStats.forEach((v, i) => {
+  const x = 8.85 - i * 4.1;
+  card(s, x, 4.65, 3.9, 1.6, "F1F3F6", "ViStat");
+  s.addText(v[0], ltr({ x, y: 4.7, w: 3.9, h: 0.75, fontSize: 30, bold: true, color: "1F6F8B", align: "center" }));
+  s.addText(v[1], rtl({ x: x + 0.15, y: 5.45, w: 3.6, h: 0.75, fontSize: 13, align: "center" }));
+});
+next(s, "ماذا تعلّمنا؟");
+s.addNotes("في المحاضرات: Value Iteration وPolicy Iteration تحتاجان نموذج البيئة كاملًا، أي T وR، فهما تخطيط وليستا تعلّمًا. Q-Learning لا يعرف T ولا R ويتعلّم من العينات. بما أن لدينا محاكاة، استطعنا حساب الحل الأمثل بـ Value Iteration (تقاربت بعد 36 تكرارًا) ومقارنته بجدول Q الذي تعلّمته السيارة. النتيجة: قيمة الالتقاط في حالة البداية متطابقة 87.080، ومتوسط الخطوات 20.76 مقابل 20.54 للأمثل، وفي 89.6% من المهام طول المسار مساوٍ للأمثل، والفعل المختار أمثل في 98.6% من الحالات التي زارتها السيارة. للأمانة العلمية: على كل الحالات الصالحة النسبة 81.4% لأن الحالات النادرة لم تُتعلَّم تمامًا. الكود: experiments/value_iteration.py.");
 
 // 14 ── Conclusion
 s = pres.addSlide({ masterName: "DARK" }); title(s, "الخلاصة", true);
