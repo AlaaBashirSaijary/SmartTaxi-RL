@@ -90,8 +90,32 @@ circ.forEach(c => {
 [[9.75, 1.9], [5.3, 1.9]].forEach(a => s.addShape(pres.ShapeType.line, { x: a[0] - a[1], y: 2.9, w: a[1], h: 0, flipH: true, line: { color: "8A8F98", width: 4, endArrowType: "triangle" }, objectName: "Arrow" }));
 card(s, 0.6, 5.2, W - 1.2, 1.0, "F1F3F6", "RepeatCard");
 s.addText("نكرّر ذلك آلاف المرات حتى تصبح سائقة ماهرة", rtl({ x: 0.6, y: 5.2, w: W - 1.2, h: 1.0, fontSize: 24, bold: true, align: "center", valign: "middle", color: "0F2A3A" }));
-next(s, "ماذا ترى السيارة قبل أن تقرّر؟");
+next(s, "ما نوع البيئة التي تتحرك فيها السيارة؟");
 s.addNotes("هذه هي كل فكرة التعلم المعزّز: تجربة، ثم نتيجة، ثم تعديل الذاكرة. الباقي تفاصيل لكل خطوة من هذه الثلاث.");
+
+// 3b ── Environment type
+s = content("ما نوع بيئتنا؟");
+const envRows = [
+  ["مراقَبة كليًا أم جزئيًا؟", "Fully / Partially observable", "كليًا: يرى الوكيل كل شيء (الشطرنج). جزئيًا: يُخفى جزء (البوكر، أو سيارة حقيقية بمستشعرات)", "كليًا", "تعرف السيارة الحالة كاملة: مكانها والراكب والوجهة وهل ركب"],
+  ["حتمية أم عشوائية؟", "Deterministic / Stochastic", "حتمية: نفس الفعل ينتج نفس النتيجة دائمًا (الشطرنج). عشوائية: النتيجة تتغير (رمي النرد)", "حتمية", "فعل يمين ينقل خلية واحدة دائمًا (العشوائية فقط في اختيار المهمة)"],
+  ["منفصلة أم مستمرة؟", "Discrete / Continuous", "منفصلة: حالات وأفعال عددها محدود (لوحة). مستمرة: قيم متصلة (قيادة حقيقية: سرعة وزاوية)", "منفصلة", "3200 حالة و6 أفعال فقط"],
+  ["تتابعية أم لحظية؟", "Sequential / Episodic", "تتابعية: القرار يؤثر فيما بعده (القيادة). لحظية: كل قرار مستقل (تصنيف صورة)", "تتابعية", "كل حركة تغيّر المسافة المتبقية للهدف"],
+];
+const th = (txt) => ({ text: txt, options: { bold: true, color: "FFFFFF", fill: { color: "0F2A3A" }, align: "center", fontSize: 15 } });
+const rowCells = envRows.map(r => [
+  { text: [{ text: r[0], options: { bold: true, fontSize: 15, breakLine: true } }, { text: r[1], options: { fontSize: 11, color: "6B7280" } }], options: { align: "right", valign: "middle", rtlMode: true } },
+  { text: r[2], options: { align: "right", valign: "middle", fontSize: 14, rtlMode: true } },
+  { text: [{ text: "✔ " + r[3], options: { bold: true, fontSize: 16, color: "1F6F8B", breakLine: true } }, { text: r[4], options: { fontSize: 12 } }], options: { align: "right", valign: "middle", fill: { color: "E3F4EA" }, rtlMode: true } },
+]);
+s.addTable([[th("الخاصية"), th("الفرق بين النوعين"), th("لعبتنا")]].concat(rowCells).map(r => r.slice().reverse()),
+  { x: 0.6, y: 1.4, w: 12.1, colW: [4.0, 5.6, 2.5], rowH: [0.45, 0.85, 0.85, 0.85, 0.85], border: { type: "solid", color: "C9D3DD", pt: 1 }, margin: [0.05, 0.12, 0.05, 0.12], objectName: "EnvTable" });
+card(s, 0.6, 5.35, 12.1, 0.95, "0F2A3A", "EnvSummary");
+s.addText([
+  { text: "الخلاصة: مراقَبة كليًا، حتمية، منفصلة، تتابعية", options: { bold: true, fontSize: 20, color: "F2B705", breakLine: true } },
+  { text: "وأيضًا ثابتة وبوكيل واحد، وهي من أبسط أنواع البيئات، ولذلك يكفي التعلّم الجدولي البسيط", options: { fontSize: 15, color: "FFFFFF" } },
+], rtl({ x: 0.85, y: 5.35, w: 11.6, h: 0.95, valign: "middle" }));
+next(s, "ماذا ترى السيارة قبل أن تقرّر؟");
+s.addNotes("نصنّف بيئتنا بالخصائص المعروفة. مراقَبة كليًا: الحالة (x, y, p, d, b) تعطي السيارة كل ما تحتاجه. حتمية: نفس الفعل في نفس الحالة يعطي دائمًا نفس الحالة التالية والمكافأة، والعشوائية الوحيدة في اختيار مكان السيارة والراكب والوجهة عند بداية كل حلقة. منفصلة: 3200 حالة و6 أفعال. تتابعية: القرار يؤثر على الخطوات التالية. وأيضًا ثابتة (العوائق لا تتحرك) وبوكيل واحد. تنبيه: مراقَبة كليًا لا تعني أن الوكيل يعرف قواعد اللعبة، فهو يرى الحالة لكنه لا يعرف نتائج أفعاله مسبقًا ويتعلمها بالتجربة. وكلمة episodic في تصنيف البيئات تعني أن القرارات مستقلة عن بعضها، وهي غير كلمة الحلقة episode في التعلم المعزّز.");
 
 // 4 ── State
 s = content("ماذا ترى السيارة؟ هذه هي «الحالة»");
